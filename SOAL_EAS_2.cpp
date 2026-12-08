@@ -1,143 +1,129 @@
-#include <iostream>
-#include <fstream>
+#include <algorithm>
+#include <array>
 #include <cmath>
-using namespace std;
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
 
-struct Data {
-	char kode;
-	double harga;
-	double iklan;
-	double pennjualan;
+using Nilai = std::array<double, 3>;
+
+struct Catatan {
+    char kode;
+    Nilai nilai;
 };
 
-double rataRata (double rata[], int n) {
-	double hasil = 0.0;
-	for (int i = 0; i < n; i++) {
-		hasil+=rata[i];
-	}
-	return hasil / n;
+void cetakLaporan(std::ostream& output, const std::vector<Catatan>& catatan) {
+    const std::array<char, 4> kode{'A', 'B', 'C', 'D'};
+    std::array<int, 4> jumlah{};
+    std::array<Nilai, 4> totalKelompok{};
+    Nilai total{};
+
+    output << std::fixed << std::setprecision(2);
+    output << "Data pertama (maksimal 5)\nKode Harga Iklan Penjualan\n";
+    for (std::size_t i = 0; i < std::min<std::size_t>(5, catatan.size()); ++i) {
+        const auto& [kelompok, nilai] = catatan[i];
+        output << kelompok << ' ' << nilai[0] << ' ' << nilai[1] << ' ' << nilai[2] << '\n';
+    }
+
+    for (const auto& data : catatan) {
+        const auto indeks = std::find(kode.begin(), kode.end(), data.kode) - kode.begin();
+        ++jumlah[indeks];
+        for (std::size_t i = 0; i < total.size(); ++i) {
+            totalKelompok[indeks][i] += data.nilai[i];
+            total[i] += data.nilai[i];
+        }
+    }
+
+    output << "\nRata-rata per kode\nKode Jumlah Harga Iklan Penjualan\n";
+    for (std::size_t i = 0; i < kode.size(); ++i) {
+        output << kode[i] << ' ' << jumlah[i];
+        for (double nilai : totalKelompok[i]) {
+            if (jumlah[i] > 0) {
+                output << ' ' << nilai / jumlah[i];
+            } else {
+                output << " NA";
+            }
+        }
+        output << '\n';
+    }
+
+    Nilai rataRata{};
+    for (std::size_t i = 0; i < total.size(); ++i) {
+        rataRata[i] = total[i] / catatan.size();
+    }
+
+    // Hasil kali simpangan dari rata-rata dipakai untuk korelasi Pearson.
+    std::array<Nilai, 3> hasilKali{};
+    for (const auto& data : catatan) {
+        for (std::size_t i = 0; i < total.size(); ++i) {
+            for (std::size_t j = 0; j < total.size(); ++j) {
+                hasilKali[i][j] += (data.nilai[i] - rataRata[i]) * (data.nilai[j] - rataRata[j]);
+            }
+        }
+    }
+
+    output << "\nKorelasi Pearson (Harga, Iklan, Penjualan)\n" << std::setprecision(4);
+    for (std::size_t i = 0; i < total.size(); ++i) {
+        for (std::size_t j = 0; j < total.size(); ++j) {
+            if (j > 0) {
+                output << ' ';
+            }
+            if (hasilKali[i][i] > 0.0 && hasilKali[j][j] > 0.0) {
+                output << hasilKali[i][j] / std::sqrt(hasilKali[i][i]) / std::sqrt(hasilKali[j][j]);
+            } else {
+                output << "NA";
+            }
+        }
+        output << '\n';
+    }
 }
 
-double corr(double x[], double y[], int n) {
-	double atas = 0.0, bawah = 0, bawah1 = 0;
-	double rataX = 0, rataY = 0, sumX = 0.0, sumY = 0.0;
-	double corr;
-	for (int i = 0; i < n; i++) {
-		sumX+=x[i];
-		sumY+=y[i];
-		atas+=x[i]*y[i];
-		bawah+=x[i]*x[i];
-		bawah1+=y[i]*y[i];
-	}
-		rataX = sumX / n;
-		rataY = sumY / n;
-	atas-=n*rataX*rataY;
-	bawah-=n*rataX*rataX;
-	bawah1-=n*rataY*rataY;  
-	corr = atas / (sqrt(bawah) * sqrt(bawah1));
-	return corr;
-}
+int main() {
+    std::ifstream input("dataset.txt");
+    if (!input) {
+        std::cerr << "Gagal membuka dataset.txt. Jalankan dari folder repo.\n";
+        return 1;
+    }
 
-int main () {
-	Data data[100];
-	double x[100],y[100],z[100];
-	ifstream infile("dataset.txt");
-	int i = 0;
-	while(infile >> data[i].kode >> data[i].harga >> data[i].iklan >> data[i].pennjualan)  {
-		x[i] = data[i].harga;
-		y[i] = data[i].iklan;
-		z[i] = data[i].pennjualan;
-		i++;
-	}
-	infile.close();
-	cout << "5 Data Pertama = " << endl;
-	for (int j = 0; j < 5; j++) {
-		cout << data[j].kode << " " << data[j].harga << " " << data[j].iklan << " " << data[j].pennjualan << endl;
-	}
-	cout << endl;
-	cout << "Jumlah Kode = " << endl;
-	int count = 0, count1 = 0, count2 = 0, count3 = 0;
-	for (int k = 0; k < i; k++) {
-		if (data[k].kode == 'A') {
-			count++;
-		}
-		if (data[k].kode == 'B') {
-			count1++;
-		}
-		if (data[k].kode == 'C') {
-			count2++;
-		}
-		if (data[k].kode == 'D') {
-			count3++;
-		}	
-	}
-	cout << "A = " << count << endl;
-	cout << "B = " << count1 << endl;
-	cout << "C = " << count2 << endl;
-	cout << "D = " << count3 << endl;
-	
-	cout << endl << "Rata - rata per kode (Harga / Iklan / Penjualan): " << endl;
-	double rataA, rataA1, rataA2;
-	double sumA = 0, sumA1 = 0, sumA2 = 0;
-	double rataB, rataB1, rataB2;
-	double sumB = 0, sumB1 = 0, sumB2 = 0;
-	double rataC, rataC1, rataC2;
-	double sumC = 0, sumC1 = 0, sumC2 = 0;
-	double rataD, rataD1, rataD2;
-	double sumD = 0, sumD1 = 0, sumD2 = 0;
-	for (int j = 0; j < i; j++) {
-		if(data[j].kode == 'A') {
-			sumA+=data[j].harga;
-			sumA1+=data[j].iklan;
-			sumA2+=data[j].pennjualan;
-			rataA = sumA / count;
-			rataA1 = sumA1 / count;
-			rataA2 = sumA2 / count;
-		}
-		if(data[j].kode == 'B') {
-			sumB+=data[j].harga;
-			sumB1+=data[j].iklan;
-			sumB2+=data[j].pennjualan;
-			rataB = sumB / count1;
-			rataB1 = sumB1 / count1;
-			rataB2 = sumB2 / count1;
-		}
-		if(data[j].kode == 'C') {
-			sumC+=data[j].harga;
-			sumC1+=data[j].iklan;
-			sumC2+=data[j].pennjualan;
-			rataC = sumC / count2;
-			rataC1 = sumC1 / count2;
-			rataC2 = sumC2 / count2;
-		}
-		if(data[j].kode == 'D') {
-			sumD+=data[j].harga;
-			sumD1+=data[j].iklan;
-			sumD2+=data[j].pennjualan;
-			rataD = sumD / count3;
-			rataD1 = sumD1 / count3;
-			rataD2 = sumD2 / count3;
-		}
-	}
-	cout << "A: " << rataA << " " << rataA1 << " " << rataA2 << endl;
-	cout << "B: " << rataB << " " << rataB1 << " " << rataB2 << endl;
-	cout << "C: " << rataC << " " << rataC1 << " " << rataC2 << endl;
-	cout << "D: " << rataD << " " << rataD1 << " " << rataD2 << endl;
-	
-	cout << endl;
-	double korelasi1 = corr(x,x,i);
-	double korelasi2 = corr(x,y,i);
-	double korelasi3 = corr(x,z,i);
-	double korelasi4 = corr(y,x,i);
-	double korelasi5 = corr(y,y,i); 
-	double korelasi6 = corr(y,z,i);
-	double korelasi7 = corr(z,x,i);
-	double korelasi8 = corr(z,y,i);
-	double korelasi9 = corr(z,z,i);
-	cout << "Matriks Korelasi = " << endl;
-	cout <<  korelasi1 << " " << korelasi2 << " " << korelasi3 << endl;
-	cout << korelasi4 << " " << korelasi5 << " " << korelasi6 << endl;
-	cout <<  korelasi7 << " " << korelasi8 << " " << korelasi9 << endl;
-	
-}
+    std::vector<Catatan> catatan;
+    std::string baris;
+    int nomorBaris = 0;
+    while (std::getline(input, baris)) {
+        ++nomorBaris;
+        if (baris.find_first_not_of(" \t\r") == std::string::npos) {
+            continue;
+        }
 
+        std::istringstream kolom(baris);
+        Catatan data{};
+        std::string sisa;
+        if (!(kolom >> data.kode >> data.nilai[0] >> data.nilai[1] >> data.nilai[2]) ||
+            data.kode < 'A' || data.kode > 'D' || (kolom >> sisa) ||
+            !std::all_of(data.nilai.begin(), data.nilai.end(),
+                         [](double nilai) { return std::isfinite(nilai); })) {
+            std::cerr << "Format dataset salah pada baris " << nomorBaris << ".\n";
+            return 1;
+        }
+        catatan.push_back(data);
+    }
+    if (input.bad() || catatan.empty()) {
+        std::cerr << "Dataset kosong atau gagal dibaca.\n";
+        return 1;
+    }
+
+    std::ofstream output("output.txt");
+    if (!output) {
+        std::cerr << "Gagal membuka output.txt untuk ditulis.\n";
+        return 1;
+    }
+    cetakLaporan(output, catatan);
+    output.close();
+    if (!output) {
+        std::cerr << "Gagal menyimpan output.txt.\n";
+        return 1;
+    }
+    cetakLaporan(std::cout, catatan);
+}
