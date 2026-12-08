@@ -1,29 +1,57 @@
-# EAS-ITS-SAINS-DATA-2025
-Ini Merupakan Soal EAS, Prodi Sains Data ITS, angk 2025 (MABA) >= Soal ini Melatih Kemampuan dalam Membangun Algortima dan Membuat Fuction dan Melatih Struct serta I/O File Handling. dan Melatih Kemampuan Matematis (tanpa Library Cmath)
+# Latihan EAS C++ — Sains Data ITS 2025
 
-# Soal - EAS - 1
-1. Diberikan Array = {2.0, 3.5, 5.0, 4.2, 1.8, 3.7, 4.6, 2.4, 1.5};
-2. Menampilkan Seluruh Lambda dalam Bentuk Array.
-3. Membuat Fuction Factorial
-4. Membuat Fuction Pangkat
-5. Membuat Fuction Exp (), note: batas maks nya 20;
-6. Mmebuat batas Array X = lambda + 3 sqrt(lambda);
-7. Menghitung Fungsi P(X=x) yaitu fungsi Distribusi Poisson
-8. Menghitung Fungsi P(X<=x) yaitu fungsi Kumulatif dari Distribusi Poisson
-9. Menampilkan nilai X , P(X=x) dan P(X<=x)
-# Soal - EAS - 2
-1. Diberikan data yaitu *dataset.txt*
-2. Membaca file dan simpan ke dalam Array
-3. Buatlah Struct:
-char kode
-double harga
-double iklan
-double penjualan
-4. Tampilkan 5 Data Pertama
-5. Buatlah Fuction Rata- rata
-6. Hitung Jumlah Data Setiap Kode
-7. Kemudian Hitung Rata - rata per kode (Harga / Iklan / Penjualan):
-8. Kemudian Hitung Korelasi Pearson, dan Tampilkan Dalam Bentuk Matrix
-9. Simpan Hasil Output ke *ouput.txt*
+Dua latihan C++ untuk mahasiswa Sains Data ITS angkatan 2025. Soal pertama menghitung probabilitas distribusi Poisson. Soal kedua membaca data penjualan dari file teks dan menghitung statistik per kelompok serta korelasi Pearson.
 
-    
+| Latihan | Yang dipelajari | Masukan |
+| --- | --- | --- |
+| [Soal 1 — Distribusi Poisson](SOAL_EAS.cpp) | Rekursi untuk faktorial, perkalian berulang untuk pangkat, aproksimasi eksponensial, dan penjumlahan probabilitas | Sembilan nilai lambda di dalam kode |
+| [Soal 2 — Statistik data penjualan](SOAL_EAS_2.cpp) | Pembacaan file dengan `ifstream`, penyimpanan data dalam `struct` dan array, rata-rata per kode, serta korelasi Pearson | File `dataset.txt` |
+
+## Persiapan
+
+Pasang GCC dengan perintah `g++` yang bisa diakses dari terminal. Kedua file memiliki fungsi `main()` masing-masing, jadi kompilasi secara terpisah.
+
+~~~bash
+git clone https://github.com/rrasa/EAS-_-ITS-_SAINS-DATA-2025-.git
+cd EAS-_-ITS-_SAINS-DATA-2025-
+~~~
+
+## Soal 1 — Distribusi Poisson
+
+Untuk setiap nilai lambda, program menghitung batas atas bilangan bulat dari λ + 3√λ, lalu menampilkan **P(X = x)** dan **P(X ≤ x)** untuk setiap x dari nol sampai batas tersebut. Kode mengimplementasikan faktorial, pangkat, dan aproksimasi eksponensial sendiri serta memakai `sqrt` dari `<cmath>` untuk akar kuadrat.
+
+~~~bash
+g++ -std=c++17 SOAL_EAS.cpp -o soal1
+./soal1
+~~~
+
+Di Windows PowerShell, gunakan `g++ -std=c++17 SOAL_EAS.cpp -o soal1.exe` lalu jalankan `./soal1.exe`.
+
+## Soal 2 — Statistik data penjualan
+
+Program menampilkan lima baris pertama, jumlah baris untuk kode A–D, rata-rata harga, iklan, dan penjualan per kode, serta matriks korelasi Pearson 3 × 3. Urutan baris dan kolom matriks adalah **harga, iklan, penjualan**.
+
+Buat `dataset.txt` di folder repo karena file input ini belum tersedia di repo. Isi empat kolom per baris dengan pemisah spasi, dalam urutan **kode, harga, iklan, penjualan**. Mulai langsung dari baris data. Gunakan 5–99 baris dengan keempat kode A–D dan nilai yang bervariasi di setiap kolom numerik.
+
+Contoh data buatan yang bisa dipakai untuk mencoba program.
+
+~~~text
+A 100 12 48
+B 120 20 55
+C 95 15 45
+D 140 25 66
+A 110 18 52
+~~~
+
+Jalankan dari folder yang berisi `dataset.txt`.
+
+~~~bash
+g++ -std=c++17 SOAL_EAS_2.cpp -o soal2
+./soal2
+~~~
+
+Untuk menyimpan keluaran ke file baru, jalankan `./soal2 > hasil-soal2.txt`. Di Windows PowerShell, gunakan `g++ -std=c++17 SOAL_EAS_2.cpp -o soal2.exe` lalu `./soal2.exe > hasil-soal2.txt`. Repo juga menyertakan [output.txt](output.txt).
+
+## Lisensi
+
+[Apache License 2.0](LICENSE).
