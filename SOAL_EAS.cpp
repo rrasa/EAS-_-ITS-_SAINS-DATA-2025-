@@ -1,59 +1,45 @@
-#include <iostream>
-#include <fstream>
+#include <array>
 #include <cmath>
-using namespace std;
+#include <iomanip>
+#include <iostream>
 
-int fac(int n) {
-	if (n == 0) {
-		return 1;
-	} else if (n > 0) {
-		return n * fac(n-1);
-	}
+// Nilai x terbesar untuk sembilan lambda di bawah adalah 11.
+double faktorial(int x) {
+    return x <= 1 ? 1.0 : x * faktorial(x - 1);
 }
 
-double pangkat(double angka, int pangkat) {
-	double hasil = 1.0;
-	for (int i = 0; i < pangkat; i++) {
-		hasil*=angka;
-	}
-	return hasil;
+double pangkat(double basis, int eksponen) {
+    double hasil = 1.0;
+    for (int i = 0; i < eksponen; ++i) {
+        hasil *= basis;
+    }
+    return hasil;
 }
 
-double exp1(double x) {
-	double suku = 1.0;
-	double hasil = 1.0;
-	for (int i = 1; i <= 20; i++) {
-		suku*=x/i;
-		hasil+=suku;
-	}
-	return hasil;
+double eksponensial(double x) {
+    double suku = 1.0;
+    double hasil = suku;
+    for (int i = 1; i <= 20; ++i) {
+        suku *= x / i;
+        hasil += suku;
+    }
+    return hasil;
 }
 
+int main() {
+    const std::array<double, 9> parameter{2.0, 3.5, 5.0, 4.2, 1.8, 3.7, 4.6, 2.4, 1.5};
+    std::cout << std::fixed << std::setprecision(6);
+    for (double lambda : parameter) {
+        const int batas = static_cast<int>(lambda + 3.0 * std::sqrt(lambda));
+        const double faktor = eksponensial(-lambda);
+        double kumulatif = 0.0;
 
-int main () {
-	double lambda[9] = {2.0, 3.5, 5.0, 4.2, 1.8, 3.7, 4.6, 2.4, 1.5};
-	for (int i = 0; i < 9; i++) {
-	//	cout << lambda[i] << endl;
-	}
-	int x[9];
-	double atas;
-	double bawah;
-	double pdf;
-
-	for (int i = 0; i < 9; i++) {
-		x[i] = lambda[i] + 3*sqrt(lambda[i]);
-	}
-	for (int i = 0;  i < 9; i++) {
-		double sum = 0.0;
-		cout << "lambda = " << lambda[i] << endl;
-		cout << "x\t" << "P(X=x)  " << "P(X<=x)" << endl;
-		for (int j = 0; j <= x[i]; j++) {
-			atas = exp1(-lambda[i]) * pangkat(lambda[i], j);
-			bawah = fac(j);
-			pdf = atas / bawah;
-			sum +=pdf;
-			cout << j << "\t" << pdf << "  " << sum << endl;
-		}
-	}
-	
+        std::cout << "Lambda = " << lambda << "\nx\tP(X=x)\tP(X<=x)\n";
+        for (int x = 0; x <= batas; ++x) {
+            const double peluang = faktor * pangkat(lambda, x) / faktorial(x);
+            kumulatif += peluang;
+            std::cout << x << '\t' << peluang << '\t' << kumulatif << '\n';
+        }
+        std::cout << '\n';
+    }
 }
